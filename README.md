@@ -1,6 +1,6 @@
 # VLM Privacy Evaluation
 
-[![Tests](https://github.com/yunakinn/vlm-privacy/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/yunakinn/vlm-privacy/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tests](https://github.com/yvnakim/vlm-privacy/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/yvnakim/vlm-privacy/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Can hallucination mitigation make sensitive-attribute predictions look more reliable?**
 
@@ -241,7 +241,7 @@ python -m pip install -r requirements-test.txt
 python -m pytest tests
 ```
 
-[GitHub Actions](https://github.com/yunakinn/vlm-privacy/actions/workflows/tests.yml) runs these tests and rebuilds the result figures on pushes and pull requests. Model downloads are disabled during CI; this verifies code behavior, not the reported model performance.
+[GitHub Actions](https://github.com/yvnakim/vlm-privacy/actions/workflows/tests.yml) runs these tests and rebuilds the result figures on pushes and pull requests. Model downloads are disabled during CI; this verifies code behavior, not the reported model performance.
 
 ## Rebuilding Final Metrics
 
