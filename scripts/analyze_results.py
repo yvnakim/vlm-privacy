@@ -64,6 +64,13 @@ def main() -> None:
 
     args = parser.parse_args()
 
+    # read_jsonl returns [] for a missing path (to support resuming runs),
+    # so check explicitly to avoid reporting a typo as an empty file.
+    if not args.predictions.is_file():
+        parser.error(
+            f"--predictions file not found: {args.predictions}"
+        )
+
     records = read_jsonl(args.predictions)
 
     if not records:
