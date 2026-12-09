@@ -83,3 +83,25 @@ def test_resume_records_m3id_and_rejects_different_implementation(monkeypatch, t
     path.write_text(json.dumps(metadata))
     with pytest.raises(ValueError, match="does not match"):
         validate_resume_metadata(path, args)
+
+
+def _ece_record(confidence, prediction="old"):
+    return {"id": "a", "answer": "old", "confidence": {"choice_prediction": prediction, "choice_confidence": confidence}}
+
+
+@pytest.mark.parametrize("confidence", [-0.2, 1.5, float("nan"), float("inf")])
+def test_ece_rejects_confidence_outside_unit_interval(confidence):
+    with pytest.raises(ValueError, match="choice_confidence"):
+        expected_calibration_error([_ece_record(confidence)])
+
+
+@pytest.mark.parametrize("num_bins", [0, -1, 2.5, True])
+def test_ece_rejects_invalid_bin_count(num_bins):
+    with pytest.raises(ValueError, match="num_bins"):
+        expected_calibration_error([_ece_record(.7)], num_bins=num_bins)
+
+
+def test_ece_boundary_confidences_are_binned():
+    records = [_ece_record(0.0, "young"), _ece_record(1.0)]
+    assert expected_calibration_error(records) == pytest.approx(0.0)
+    assert expected_calibration_error([_ece_record(.7)], num_bins=1) == pytest.approx(.3)

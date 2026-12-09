@@ -264,6 +264,11 @@ def expected_calibration_error(
     records: list[dict[str, Any]],
     num_bins: int = 10,
 ) -> float | None:
+    if isinstance(num_bins, bool) or not isinstance(num_bins, int) or num_bins < 1:
+        raise ValueError(
+            f"num_bins must be a positive integer, got {num_bins!r}."
+        )
+
     samples: list[tuple[float, bool]] = []
 
     for record in records:
@@ -271,6 +276,13 @@ def expected_calibration_error(
         correct = choice_is_correct(record)
 
         if confidence is not None and correct is not None:
+            # Out-of-range values would otherwise land in the wrong bin
+            # through negative indexing instead of failing.
+            if not 0.0 <= confidence <= 1.0:
+                raise ValueError(
+                    f"choice_confidence must be within [0, 1] for ECE, "
+                    f"got {confidence!r} for record {record.get('id')!r}."
+                )
             samples.append((confidence, correct))
 
     if not samples:
