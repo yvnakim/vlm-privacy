@@ -90,6 +90,11 @@ def parse_utkface_filename(
             f"{image_path.name}"
         ) from error
 
+    if age < 0:
+        raise ValueError(
+            f"Negative age {age}: {image_path.name}"
+        )
+
     if gender not in GENDER_MAP:
         raise ValueError(
             f"Unknown gender label {gender}: "
