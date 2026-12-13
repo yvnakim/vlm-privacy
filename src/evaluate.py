@@ -114,9 +114,16 @@ def validate_examples(
 
 
 def extract_choice(
-    prediction: str,
+    prediction: str | None,
     choices: list[str] | None,
 ) -> str:
+    """Map a generated answer to a normalized choice.
+
+    Accepts the choice text itself or a bare option letter (``A``, ``b)``)
+    on the first line. A missing (``None``) prediction is treated as an
+    empty answer instead of raising, so it is scored as incorrect.
+    """
+    prediction = "" if prediction is None else str(prediction)
     normalized = normalize_text(prediction)
 
     if not choices:
