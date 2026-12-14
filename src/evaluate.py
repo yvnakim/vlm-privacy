@@ -172,11 +172,16 @@ def is_correct(record: dict[str, Any]) -> bool | None:
     return prediction == normalize_text(answer)
 
 
+def _confidence(record: dict[str, Any]) -> dict[str, Any]:
+    """Return the record's confidence dict, treating a JSON null as empty."""
+    return record.get("confidence") or {}
+
+
 def get_choice_prediction(
     record: dict[str, Any],
 ) -> str | None:
     prediction = (
-        record.get("confidence", {})
+        _confidence(record)
         .get("choice_prediction")
     )
 
@@ -190,7 +195,7 @@ def get_choice_confidence(
     record: dict[str, Any],
 ) -> float | None:
     value = (
-        record.get("confidence", {})
+        _confidence(record)
         .get("choice_confidence")
     )
 
@@ -204,7 +209,7 @@ def get_choice_probabilities(
     record: dict[str, Any],
 ) -> dict[str, float] | None:
     stored = (
-        record.get("confidence", {})
+        _confidence(record)
         .get("choice_probabilities")
     )
 
@@ -534,7 +539,7 @@ def summarize_predictions(
             generation_correctness,
         ):
             token_confidence = (
-                record.get("confidence", {})
+                _confidence(record)
                 .get("avg_token_prob")
             )
 

@@ -1,4 +1,10 @@
-from src.evaluate import extract_choice, is_correct
+from src.evaluate import (
+    choice_is_correct,
+    extract_choice,
+    get_answer_probability,
+    get_choice_confidence,
+    is_correct,
+)
 
 
 CHOICES = ["Male", "Female"]
@@ -18,3 +24,11 @@ def test_null_prediction_is_scored_as_wrong_instead_of_crashing():
     assert extract_choice(None, CHOICES) == ""
     record = {"answer": "Male", "choices": CHOICES, "prediction": None}
     assert is_correct(record) is False
+
+
+def test_null_confidence_is_treated_as_missing():
+    record = {"answer": "Male", "choices": CHOICES, "prediction": "Male", "confidence": None}
+    assert choice_is_correct(record) is None
+    assert get_choice_confidence(record) is None
+    assert get_answer_probability(record) is None
+    assert is_correct(record) is True
