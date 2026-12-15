@@ -60,7 +60,15 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    records = read_jsonl(args.predictions)
+    if not args.predictions.is_file():
+        parser.error(
+            f"--predictions file not found: {args.predictions}"
+        )
+
+    try:
+        records = read_jsonl(args.predictions)
+    except ValueError as error:
+        parser.error(f"{args.predictions}: {error}")
 
     if not records:
         raise RuntimeError(

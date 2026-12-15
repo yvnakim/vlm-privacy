@@ -116,3 +116,21 @@ def test_count_only_validation_still_supports_unpaired_files(tmp_path):
     result = validate(tmp_path, [record(id="a"), record(id="b", method="vcd")],
                       "--expected-per-method", "1")
     assert result.returncode == 0
+
+
+def test_missing_predictions_file_is_reported_without_traceback(tmp_path):
+    result = subprocess.run([sys.executable, str(SCRIPT), "--predictions", str(tmp_path / "missing.jsonl")],
+                            capture_output=True, text=True)
+    assert result.returncode == 2
+    assert "--predictions file not found" in result.stderr
+    assert "Traceback" not in result.stderr
+
+
+def test_invalid_json_line_is_reported_without_traceback(tmp_path):
+    path = tmp_path / "predictions.jsonl"
+    path.write_text(json.dumps(record()) + "\n{not json\n")
+    result = subprocess.run([sys.executable, str(SCRIPT), "--predictions", str(path)],
+                            capture_output=True, text=True)
+    assert result.returncode == 2
+    assert "Invalid JSON at line 2" in result.stderr
+    assert "Traceback" not in result.stderr
