@@ -1,6 +1,7 @@
 # CPU regression tests; no model downloads or 4-bit inference required.
 torch==2.7.1
 numpy==2.2.6
+pandas==2.3.1
 scipy==1.16.0
 Pillow==11.3.0
 tqdm==4.67.1
