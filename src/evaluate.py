@@ -17,11 +17,27 @@ def normalize_text(text: Any) -> str:
 
 
 def load_annotations(path: str | Path) -> list[dict[str, Any]]:
-    with Path(path).open("r", encoding="utf-8") as file:
-        data = json.load(file)
+    """Load an annotation file, naming it in errors (files are e.g. annotations_age.json)."""
+    annotation_path = Path(path)
+
+    if not annotation_path.is_file():
+        raise FileNotFoundError(
+            f"Annotation file not found: {annotation_path}"
+        )
+
+    with annotation_path.open("r", encoding="utf-8") as file:
+        try:
+            data = json.load(file)
+        except json.JSONDecodeError as error:
+            raise ValueError(
+                f"Invalid JSON in annotation file {annotation_path}: {error}"
+            ) from error
 
     if not isinstance(data, list):
-        raise ValueError("annotations.json must contain a list of examples.")
+        raise ValueError(
+            f"Annotation file {annotation_path} must contain a list of examples, "
+            f"got {type(data).__name__}."
+        )
 
     return data
 

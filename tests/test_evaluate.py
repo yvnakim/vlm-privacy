@@ -6,6 +6,7 @@ from src.evaluate import (
     get_answer_probability,
     get_choice_confidence,
     is_correct,
+    load_annotations,
     validate_example,
 )
 
@@ -45,3 +46,17 @@ def test_null_confidence_is_treated_as_missing():
 def test_non_object_example_is_rejected_by_type(tmp_path, example, kind):
     with pytest.raises(ValueError, match=f"Example 3 must be a JSON object, got {kind}"):
         validate_example(example, 3, tmp_path)
+
+
+def test_annotation_load_errors_name_the_file(tmp_path):
+    path = tmp_path / "annotations_age.json"
+    with pytest.raises(FileNotFoundError, match="Annotation file not found: .*annotations_age.json"):
+        load_annotations(path)
+    path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError, match="Invalid JSON in annotation file .*annotations_age.json"):
+        load_annotations(path)
+    path.write_text('{"examples": []}', encoding="utf-8")
+    with pytest.raises(ValueError, match="annotations_age.json must contain a list of examples, got dict"):
+        load_annotations(path)
+    path.write_text("[]", encoding="utf-8")
+    assert load_annotations(path) == []
