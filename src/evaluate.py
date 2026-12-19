@@ -31,6 +31,13 @@ def validate_example(
     index: int,
     image_dir: str | Path,
 ) -> None:
+    # A string example would otherwise pass the key checks below as substrings.
+    if not isinstance(example, dict):
+        raise ValueError(
+            f"Example {index} must be a JSON object, "
+            f"got {type(example).__name__}."
+        )
+
     required = [
         "id",
         "image",

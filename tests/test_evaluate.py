@@ -1,9 +1,12 @@
+import pytest
+
 from src.evaluate import (
     choice_is_correct,
     extract_choice,
     get_answer_probability,
     get_choice_confidence,
     is_correct,
+    validate_example,
 )
 
 
@@ -32,3 +35,13 @@ def test_null_confidence_is_treated_as_missing():
     assert get_choice_confidence(record) is None
     assert get_answer_probability(record) is None
     assert is_correct(record) is True
+
+
+@pytest.mark.parametrize("example,kind", [
+    ("id image question choices answer", "str"),
+    (["id", "image"], "list"),
+    (None, "NoneType"),
+])
+def test_non_object_example_is_rejected_by_type(tmp_path, example, kind):
+    with pytest.raises(ValueError, match=f"Example 3 must be a JSON object, got {kind}"):
+        validate_example(example, 3, tmp_path)
