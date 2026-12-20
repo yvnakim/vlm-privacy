@@ -7,6 +7,7 @@ from src.evaluate import (
     get_choice_confidence,
     is_correct,
     load_annotations,
+    summarize_predictions,
     validate_example,
 )
 
@@ -60,3 +61,13 @@ def test_annotation_load_errors_name_the_file(tmp_path):
         load_annotations(path)
     path.write_text("[]", encoding="utf-8")
     assert load_annotations(path) == []
+
+
+@pytest.mark.parametrize("method", [None, "", 3])
+def test_summary_names_records_without_a_method(method):
+    records = [{"id": "a", "method": "baseline", "answer": "Male", "choices": CHOICES, "prediction": "Male"},
+               {"id": "b", "answer": "Male", "choices": CHOICES, "prediction": "Male"}]
+    if method is not None:
+        records[1]["method"] = method
+    with pytest.raises(ValueError, match=r"record 1 \(id 'b'\) has no method"):
+        summarize_predictions(records)

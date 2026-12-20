@@ -417,6 +417,19 @@ def _build_confusion_data(
     }
 
 
+def _record_method(record: dict[str, Any], index: int) -> str:
+    """Return the record's method, naming the record when it is missing."""
+    method = record.get("method")
+
+    if not isinstance(method, str) or not method.strip():
+        raise ValueError(
+            f"Prediction record {index} (id {record.get('id')!r}) "
+            f"has no method; got {method!r}."
+        )
+
+    return method
+
+
 def _build_paired_comparison(
     records: list[dict[str, Any]],
     prediction_getter: Callable[
@@ -433,9 +446,9 @@ def _build_paired_comparison(
         dict[str, dict[str, Any]],
     ] = defaultdict(dict)
 
-    for record in records:
+    for index, record in enumerate(records):
         example_id = str(record.get("id"))
-        by_id[example_id][record["method"]] = record
+        by_id[example_id][_record_method(record, index)] = record
 
     paired_ids = []
 
@@ -533,8 +546,8 @@ def summarize_predictions(
         list[dict[str, Any]],
     ] = defaultdict(list)
 
-    for record in records:
-        groups[record["method"]].append(record)
+    for index, record in enumerate(records):
+        groups[_record_method(record, index)].append(record)
 
     summary: dict[str, Any] = {
         "num_predictions": len(records),
