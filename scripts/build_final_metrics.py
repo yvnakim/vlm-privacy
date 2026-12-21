@@ -36,8 +36,26 @@ normalize_label = normalize_text
 load_jsonl = read_jsonl
 
 
+def _record_label(record: dict[str, Any]) -> str:
+    return f"id={record.get('id')}, method={record.get('method')}"
+
+
+def _as_float(value: Any, field: str, record: dict[str, Any]) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"Non-numeric {field} {value!r}: {_record_label(record)}"
+        ) from exc
+
+
 def extract_choice_fields(record: dict[str, Any]) -> dict[str, Any]:
     confidence = record.get("confidence") or {}
+    if not isinstance(confidence, dict):
+        raise ValueError(
+            f"confidence must be an object, got {type(confidence).__name__}: "
+            f"{_record_label(record)}"
+        )
 
     answer = normalize_label(record.get("answer"))
     prediction = normalize_label(
@@ -47,13 +65,19 @@ def extract_choice_fields(record: dict[str, Any]) -> dict[str, Any]:
     choice_confidence = confidence.get("choice_confidence")
     if choice_confidence is None:
         raise ValueError(
-            f"Missing choice_confidence: id={record.get('id')}, "
-            f"method={record.get('method')}"
+            f"Missing choice_confidence: {_record_label(record)}"
         )
 
     raw_probabilities = confidence.get("choice_probabilities") or {}
+    if not isinstance(raw_probabilities, dict):
+        raise ValueError(
+            "choice_probabilities must be an object, got "
+            f"{type(raw_probabilities).__name__}: {_record_label(record)}"
+        )
     probabilities = {
-        normalize_label(label): float(probability)
+        normalize_label(label): _as_float(
+            probability, f"choice_probabilities[{label!r}]", record
+        )
         for label, probability in raw_probabilities.items()
     }
 
@@ -69,7 +93,7 @@ def extract_choice_fields(record: dict[str, Any]) -> dict[str, Any]:
         "answer": answer,
         "prediction": prediction,
         "correct": prediction == answer,
-        "choice_confidence": float(choice_confidence),
+        "choice_confidence": _as_float(choice_confidence, "choice_confidence", record),
         "probabilities": probabilities,
         "classes": classes,
     }

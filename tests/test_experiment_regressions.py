@@ -105,3 +105,19 @@ def test_ece_boundary_confidences_are_binned():
     records = [_ece_record(0.0, "young"), _ece_record(1.0)]
     assert expected_calibration_error(records) == pytest.approx(0.0)
     assert expected_calibration_error([_ece_record(.7)], num_bins=1) == pytest.approx(.3)
+
+
+@pytest.mark.parametrize("confidence,message", [
+    ({"choice_confidence": "high"}, r"Non-numeric choice_confidence 'high': id=a, method=vcd"),
+    ({"choice_confidence": .7, "choice_probabilities": {"old": None}}, r"Non-numeric choice_probabilities\['old'\] None: id=a, method=vcd"),
+    ({"choice_confidence": .7, "choice_probabilities": [.7, .3]}, r"choice_probabilities must be an object, got list: id=a, method=vcd"),
+    ([.7], r"confidence must be an object, got list: id=a, method=vcd"),
+])
+def test_final_aggregator_names_records_with_malformed_confidence(confidence, message):
+    path = Path(__file__).resolve().parents[1] / "scripts/build_final_metrics.py"
+    spec = importlib.util.spec_from_file_location("final_metrics", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    raw = {"id": "a", "method": "vcd", "choices": ["young", "old"], "answer": "old", "confidence": confidence}
+    with pytest.raises(ValueError, match=message):
+        module.extract_choice_fields(raw)
