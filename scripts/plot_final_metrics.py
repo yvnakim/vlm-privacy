@@ -42,7 +42,15 @@ def load_metrics(path: Path) -> tuple[list[str], dict]:
                 raise ValueError(f"Duplicate row: {task}/{method}")
             if task not in tasks:
                 tasks.append(task)
-            values = {key: float(row[key]) for key, _, _ in METRICS}
+            values = {}
+            for key, _, _ in METRICS:
+                try:
+                    values[key] = float(row[key])
+                except (TypeError, ValueError):
+                    # A short row yields None; a blank or text cell fails float().
+                    raise ValueError(
+                        f"Line {line}: {key} is not a number: {row[key]!r}"
+                    ) from None
             for key, value in values.items():
                 upper = 2 if key == "multiclass_brier_score" else 1
                 if not math.isfinite(value) or not 0 <= value <= upper:
