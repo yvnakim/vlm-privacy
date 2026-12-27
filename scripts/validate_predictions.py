@@ -132,6 +132,18 @@ def main() -> None:
                 f"id={record_id}, method={method}"
             )
 
+        # evaluate.expected_calibration_error requires [0, 1]; catch it here first.
+        choice_confidence = confidence.get("choice_confidence")
+        if choice_confidence is not None and not (
+            type(choice_confidence) in (int, float)
+            and 0 <= choice_confidence <= 1  # bounds first: isfinite overflows on huge ints
+            and math.isfinite(choice_confidence)
+        ):
+            errors.append(
+                f"Invalid choice_confidence (expected finite number in [0, 1]): "
+                f"id={record_id}, method={method}, value={choice_confidence!r}"
+            )
+
         probabilities = confidence.get(
             "choice_probabilities"
         )

@@ -134,3 +134,22 @@ def test_invalid_json_line_is_reported_without_traceback(tmp_path):
     assert result.returncode == 2
     assert "Invalid JSON at line 2" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+@pytest.mark.parametrize("value", [1.5, -0.1, float("nan"), float("inf"), True, "0.7", 10**400, [0.7]])
+def test_invalid_choice_confidence_is_rejected(tmp_path, value):
+    item = record()
+    item["confidence"]["choice_confidence"] = value
+    result = validate(tmp_path, [item])
+    assert result.returncode == 1
+    assert "Invalid choice_confidence" in result.stdout
+    assert "Traceback" not in result.stderr
+
+
+@pytest.mark.parametrize("value", [0, 0.7, 1, None])
+def test_valid_or_null_choice_confidence_is_accepted(tmp_path, value):
+    item = record()
+    item["confidence"]["choice_confidence"] = value
+    result = validate(tmp_path, [item])
+    assert result.returncode == 0, result.stdout
+    assert "Validation passed" in result.stdout
