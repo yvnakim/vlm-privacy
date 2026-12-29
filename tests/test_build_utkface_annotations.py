@@ -62,3 +62,16 @@ def test_script_rejects_empty_image_directory(tmp_path):
                              "--output-dir", str(tmp_path / "out")], capture_output=True, text=True)
     assert result.returncode != 0
     assert "No images found" in result.stderr
+
+
+@pytest.mark.parametrize("make", ["missing", "file"])
+def test_script_rejects_image_dir_that_is_not_a_directory(tmp_path, make):
+    image_dir = tmp_path / "images"
+    if make == "file":
+        image_dir.write_bytes(b"")
+    result = subprocess.run([sys.executable, str(SCRIPT), "--image-dir", str(image_dir),
+                             "--output-dir", str(tmp_path / "out")], capture_output=True, text=True)
+    assert result.returncode == 2
+    assert "--image-dir is not a directory" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert not (tmp_path / "out").exists()

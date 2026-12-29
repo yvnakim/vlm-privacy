@@ -209,6 +209,12 @@ def main() -> None:
 
     args = parser.parse_args()
 
+    if not args.image_dir.is_dir():
+        parser.error(
+            f"--image-dir is not a directory: "
+            f"{args.image_dir}"
+        )
+
     extensions = {
         ".jpg",
         ".jpeg",
